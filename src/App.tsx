@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { adminRequest } from './lib/api';
 import './index.css';
 
@@ -43,6 +43,9 @@ export default function App() {
   const [genCount, setGenCount] = useState(10);
   const [genType, setGenType] = useState<'monthly' | 'permanent'>('monthly');
   const [newKeys, setNewKeys] = useState<string[]>([]);
+  const [revokeKey, setRevokeKey] = useState<string | null>(null);
+  const [revokeError, setRevokeError] = useState('');
+  const cancelRevokeRef = useRef<HTMLButtonElement>(null);
 
   const authedFetch = (path: string, method = 'GET', body?: unknown, adminToken = token) =>
     adminRequest(path, adminToken, { method, body });
@@ -98,14 +101,22 @@ export default function App() {
     }
   };
 
-  const handleRevoke = async (key: string) => {
-    if (!window.confirm(`确定作废密钥 ${key} 吗？作废后无法恢复。`)) return;
+  const handleRevoke = (key: string) => {
+    setRevokeError('');
+    setRevokeKey(key);
+  };
+
+  const confirmRevoke = async () => {
+    if (!revokeKey) return;
     setLoading(true);
+    setRevokeError('');
     try {
-      await authedFetch('/admin/keys/revoke', 'POST', { key });
+      await authedFetch('/admin/keys/revoke', 'POST', { key: revokeKey });
       await loadKeys(token);
+      setRevokeKey(null);
+      setNotice('兑换码已作废');
     } catch (err) {
-      setNotice(err instanceof Error ? err.message : '作废失败');
+      setRevokeError(err instanceof Error ? err.message : '作废失败，请稍后重试');
     } finally {
       setLoading(false);
     }
@@ -289,7 +300,11 @@ export default function App() {
                   <td className="mono device">{row.bound_device ?? '—'}</td>
                   <td>
                     {!row.revoked && (
-                      <button className="btn btn-danger btn-sm" onClick={() => handleRevoke(row.key)}>
+                      <button
+                        type="button"
+                        className="btn btn-danger btn-sm"
+                        onClick={() => handleRevoke(row.key)}
+                      >
                         作废
                       </button>
                     )}
@@ -307,6 +322,54 @@ export default function App() {
           </tbody>
         </table>
       </div>
+
+      {revokeKey && (
+        <div
+          className="dialog-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !loading) setRevokeKey(null);
+          }}
+        >
+          <section
+            className="confirm-dialog"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="revoke-title"
+            aria-describedby="revoke-description"
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && !loading) setRevokeKey(null);
+            }}
+          >
+            <div className="dialog-icon" aria-hidden="true">!</div>
+            <p className="eyebrow">KEYGATE / CONFIRM</p>
+            <h2 id="revoke-title">确定作废这枚兑换码？</h2>
+            <code className="dialog-key">{revokeKey}</code>
+            <p id="revoke-description" className="dialog-copy">
+              作废后，这枚兑换码将无法继续使用，且不能恢复。
+            </p>
+            {revokeError && <p className="dialog-error" role="alert">{revokeError}</p>}
+            <div className="dialog-actions">
+              <button
+                ref={cancelRevokeRef}
+                type="button"
+                className="btn btn-ghost"
+                disabled={loading}
+                onClick={() => setRevokeKey(null)}
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                className="btn btn-danger-confirm"
+                disabled={loading}
+                onClick={confirmRevoke}
+              >
+                {loading ? '正在作废…' : '确认作废'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }

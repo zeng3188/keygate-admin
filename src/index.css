@@ -448,6 +448,118 @@ tbody tr:hover {
   text-align: center;
 }
 
+.dialog-backdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(10 4 8 / 76%);
+  backdrop-filter: blur(7px);
+  animation: backdrop-in 0.18s ease-out;
+}
+
+.confirm-dialog {
+  width: min(440px, 100%);
+  padding: 30px;
+  border: 1px solid #674052;
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgb(200 61 112 / 13%), transparent 58%),
+    #24131d;
+  box-shadow: 0 28px 90px rgb(0 0 0 / 48%);
+  animation: dialog-in 0.2s ease-out;
+}
+
+.dialog-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  margin-bottom: 20px;
+  border: 1px solid #784153;
+  border-radius: 14px;
+  background: #3a1c2a;
+  color: #ff9aaf;
+  font-size: 21px;
+  font-weight: 750;
+}
+
+.confirm-dialog .eyebrow {
+  margin: 0 0 9px;
+}
+
+.confirm-dialog h2 {
+  margin: 0 0 16px;
+  font-size: 22px;
+  letter-spacing: -0.035em;
+}
+
+.dialog-key {
+  display: block;
+  overflow-wrap: anywhere;
+  margin-bottom: 13px;
+  padding: 11px 13px;
+  border: 1px solid #503144;
+  border-radius: 10px;
+  background: #180d13;
+  color: #f5cad9;
+  font-family: 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 13px;
+}
+
+.dialog-copy {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.dialog-error {
+  margin: 14px 0 0;
+  color: var(--error);
+  font-size: 13px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.btn-danger-confirm {
+  border-color: #df5077;
+  background: linear-gradient(135deg, #d94d70, #a62950);
+  color: #fff;
+}
+
+.btn-danger-confirm:hover:not(:disabled) {
+  background: linear-gradient(135deg, #ed6688, #c03560);
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @media (max-width: 760px) {
   .page {
     padding: 26px 16px 48px;
@@ -509,6 +621,11 @@ tbody tr:hover {
 
   .login-card {
     padding: 28px 22px;
+  }
+
+  .confirm-dialog {
+    padding: 24px 20px;
+    border-radius: 18px;
   }
 }
 
