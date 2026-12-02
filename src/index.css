@@ -406,6 +406,16 @@ tbody tr:hover {
   font-size: 12px;
 }
 
+.key-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.key-copy {
+  flex-shrink: 0;
+}
+
 .device {
   max-width: 180px;
   overflow: hidden;
