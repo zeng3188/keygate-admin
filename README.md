@@ -15,9 +15,11 @@
 - `src/App.tsx`：登录、统计、生成/筛选/作废密钥等页面逻辑。
 - `src/index.css`：管理台主题与响应式样式。
 - `src/lib/api.ts`：浏览器调用 Supabase Edge Function 的接口封装。
+- `supabase/functions/license-api/index.ts`：Supabase 上运行的服务端 API。
+- `supabase/migrations/`：创建密钥表和管理配置表的数据库迁移。
 - `index.html`：网页入口与页面元信息。
 - `vite.config.ts`、`tsconfig.json`：构建与 TypeScript 配置。
-- Supabase Edge Function 和数据库由 Supabase 托管，不会随本网站仓库发布；部署前端时需要复用已配置的函数，并提供其项目 URL。
+- GitHub Pages 只托管前端。Edge Function 和数据库仍须单独部署到 Supabase；部署前端时填写其项目 URL。
 
 GitHub Pages 只托管前端文件，不运行 Supabase API。把此目录中的文件放在**新仓库根目录**；`.github/workflows/pages.yml` 会在推送到 `main` 后构建并发布页面。首次部署时，在 GitHub 仓库 **Settings → Pages** 将发布来源设为 **GitHub Actions**。再到 **Settings → Secrets and variables → Actions → Variables** 添加：
 

@@ -5,6 +5,6 @@ node_modules/
 dist/
 *.tsbuildinfo
 .bolt/
-supabase/
 theos-tweak/
 *.tar.gz
+supabase/functions-deploy-state.json

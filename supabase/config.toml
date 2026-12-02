@@ -1,0 +1,4 @@
+project_id = "license-system"
+
+[functions.license-api]
+verify_jwt = false
