@@ -11,7 +11,7 @@ function getApiUrl(): string {
 export interface LicenseKey {
   id: string;
   key: string;
-  type: 'monthly' | 'permanent';
+  type: 'daily' | 'monthly' | 'permanent';
   duration_days: number | null;
   bound_device: string | null;
   activated_at: string | null;
