@@ -4,7 +4,7 @@ import './index.css';
 
 interface KeyRow {
   key: string;
-  type: 'monthly' | 'permanent';
+  type: 'daily' | 'monthly' | 'permanent';
   bound_device: string | null;
   activated_at: string | null;
   expires_at: string | null;
@@ -12,7 +12,7 @@ interface KeyRow {
   created_at: string;
 }
 
-type Filter = 'all' | 'monthly' | 'permanent' | 'unused' | 'revoked';
+type Filter = 'all' | 'daily' | 'monthly' | 'permanent' | 'unused' | 'revoked';
 
 const STORAGE_KEY = 'license_admin_token';
 
@@ -41,7 +41,7 @@ export default function App() {
   const [notice, setNotice] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [genCount, setGenCount] = useState(10);
-  const [genType, setGenType] = useState<'monthly' | 'permanent'>('monthly');
+  const [genType, setGenType] = useState<'daily' | 'monthly' | 'permanent'>('monthly');
   const [newKeys, setNewKeys] = useState<string[]>([]);
   const [revokeKey, setRevokeKey] = useState<string | null>(null);
   const [revokeError, setRevokeError] = useState('');
@@ -93,7 +93,8 @@ export default function App() {
       };
       setNewKeys(d.keys.map((k) => k.key));
       await loadKeys(token);
-      setNotice(`成功生成 ${d.keys.length} 个${genType === 'monthly' ? '月卡' : '永久'}密钥`);
+      const typeLabel = genType === 'daily' ? '日卡' : genType === 'monthly' ? '月卡' : '永久';
+      setNotice(`成功生成 ${d.keys.length} 个${typeLabel}密钥`);
     } catch (err) {
       setNotice(err instanceof Error ? err.message : '生成失败');
     } finally {
@@ -134,6 +135,7 @@ export default function App() {
   const copyAll = (list: string[]) => copyText(list.join('\n'), '已复制到剪贴板');
 
   const filtered = keys.filter((row) => {
+    if (filter === 'daily') return row.type === 'daily';
     if (filter === 'monthly') return row.type === 'monthly';
     if (filter === 'permanent') return row.type === 'permanent';
     if (filter === 'unused') return !row.activated_at && !row.revoked;
@@ -238,7 +240,11 @@ export default function App() {
         <div className="gen-controls">
           <label>
             类型
-            <select value={genType} onChange={(e) => setGenType(e.target.value as 'monthly' | 'permanent')}>
+            <select
+              value={genType}
+              onChange={(e) => setGenType(e.target.value as 'daily' | 'monthly' | 'permanent')}
+            >
+              <option value="daily">日卡（激活后 24 小时）</option>
               <option value="monthly">月卡（激活后 30 天）</option>
               <option value="permanent">永久</option>
             </select>
@@ -264,6 +270,7 @@ export default function App() {
           [
             ['all', '全部'],
             ['unused', '未激活'],
+            ['daily', '日卡'],
             ['monthly', '月卡'],
             ['permanent', '永久'],
             ['revoked', '已作废'],
@@ -310,7 +317,7 @@ export default function App() {
                       </button>
                     </div>
                   </td>
-                  <td>{row.type === 'monthly' ? '月卡' : '永久'}</td>
+                  <td>{row.type === 'daily' ? '日卡' : row.type === 'monthly' ? '月卡' : '永久'}</td>
                   <td>
                     <span className={st.className}>{st.label}</span>
                   </td>
