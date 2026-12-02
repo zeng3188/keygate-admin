@@ -122,9 +122,16 @@ export default function App() {
     }
   };
 
-  const copyAll = (list: string[]) => {
-    navigator.clipboard.writeText(list.join('\n')).then(() => setNotice('已复制到剪贴板'));
+  const copyText = async (text: string, successNotice: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setNotice(successNotice);
+    } catch {
+      setNotice('复制失败，请检查浏览器剪贴板权限');
+    }
   };
+
+  const copyAll = (list: string[]) => copyText(list.join('\n'), '已复制到剪贴板');
 
   const filtered = keys.filter((row) => {
     if (filter === 'monthly') return row.type === 'monthly';
@@ -211,7 +218,7 @@ export default function App() {
         </div>
       </div>
 
-      {notice && <div className="notice">{notice}</div>}
+      {notice && <div className="notice" role="status" aria-live="polite">{notice}</div>}
 
       {newKeys.length > 0 && (
         <div className="card new-keys">
@@ -290,7 +297,19 @@ export default function App() {
               const st = statusOf(row);
               return (
                 <tr key={row.key}>
-                  <td className="mono">{row.key}</td>
+                  <td>
+                    <div className="key-cell">
+                      <span className="mono">{row.key}</span>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm key-copy"
+                        aria-label={`复制密钥 ${row.key}`}
+                        onClick={() => copyText(row.key, '密钥已复制到剪贴板')}
+                      >
+                        复制
+                      </button>
+                    </div>
+                  </td>
                   <td>{row.type === 'monthly' ? '月卡' : '永久'}</td>
                   <td>
                     <span className={st.className}>{st.label}</span>
